@@ -25,12 +25,13 @@ carve(-3,0,0,-3,0,5);carve(-3,0,5,-3,-1,5);carve(-3,-1,5,-6,-1,5); // dead end, 
 const ROOMC=[4,1,-9];carve(3,1,-10,5,1,-8);
 const FIRE=[ROOMC[0]*C,ROOMC[1]*C,ROOMC[2]*C], ROOM={x0:FIRE[0]-1.5*C,x1:FIRE[0]+1.5*C,z0:FIRE[2]-1.5*C,z1:FIRE[2]+1.5*C,y:FIRE[1]};
 const SPAWN=[0,0,0], DARK=[.11,.06,.06], BLOOD=[.35,.01,.01];
+const walls=new Set();
 for(const id of open){const[i,j,k]=id.split(',').map(Number);
-  const room=i>=3&&i<=5&&j===1&&k<=-8&&k>=-10, base=room?DARK:COLS[Math.abs(i*3+j*5+k*7)%5].map(v=>(i+k+j)%2?v:v*.65);
-  for(const[a,d]of[[0,-1],[0,1],[1,-1],[1,1],[2,-1],[2,1]]){const n=[i,j,k];n[a]+=d;if(open.has(n.join(',')))continue;
-    const p=[i*C,j*C+C/2,k*C],size=[C,C,C];p[a]+=d*(C/2+.15);size[a]=.3;L(...p,...size,base);
-    // padded ribs so every face reads as a playground tube and shows movement
-    if(a!==1){const q=[i*C,j*C+C*.5,k*C];q[a]+=d*(C/2-.02);const z=[C,.07,C];z[a]=.05;L(...q,...z,base.map(v=>v*1.7),false);}}}
+  const room=i>=3&&i<=5&&j===1&&k<=-8&&k>=-10, base=room?DARK:COLS[Math.abs(i*3+j*5+k*7)%5];
+  for(const[a,d]of[[0,-1],[0,1],[1,-1],[1,1],[2,-1],[2,1]]){const n=[i,j,k];n[a]+=d;const key=n.join(',');if(open.has(key))continue;
+    if(!walls.has(key)){walls.add(key);const[x,y,z]=n;
+      L(x*C,y*C+C/2,z*C,C,C,C,room?DARK:COLS[Math.abs(x*3+y*5+z*7)%5].map(v=>(x+y+z)%2?v:v*.65));}
+    if(a!==1){const q=[i*C,j*C+C*.5,k*C];q[a]+=d*(C/2-.03);const z=[C-.16,.07,C-.16];z[a]=.06;L(...q,...z,base.map(v=>v*1.7),false);}}}
 for(let i=0;i<12;i++){const a=i/12*6.283,x=FIRE[0]+Math.cos(a)*1.7,z=FIRE[2]+Math.sin(a)*1.7,y=FIRE[1];
   L(x,y+.15,z,.1,.3,.1,[.7,.65,.5],false);L(x,y+.36,z,.05,.1,.05,[1,.6,.15],false,1);
   L(FIRE[0]+Math.cos(a)*.95,y+.016,FIRE[2]+Math.sin(a)*.95,.45,.012,.14,BLOOD,false);}
@@ -46,7 +47,7 @@ for(const s of[-1,1]){box('god',G+s*(GW+HOLE)/2,-.5,0,GW-HOLE,1,GW*2,FL);
   box('god',G,-.5,s*(GW+HOLE)/2,HOLE*2,1,GW-HOLE,FL);
   box('god',G+s*GW,8,0,1,18,GW*2,[.04,.02,.03]);box('god',G,8,s*GW,GW*2,18,1,[.04,.02,.03]);
   box('god',G+s*HOLE,-7,0,.1,12,HOLE*2,[.07,0,0],false);box('god',G,-7,s*HOLE,HOLE*2,12,.1,[.07,0,0],false);
-  box('god',G+s*(HOLE+.1),.02,0,.2,.04,HOLE*2+.4,[.5,.02,.02],false,.6);box('god',G,.02,s*(HOLE+.1),HOLE*2,.04,.2,[.5,.02,.02],false,.6);}
+  box('god',G+s*(HOLE+.1),.02,0,.2,.04,HOLE*2+.4,[.5,.02,.02],false,.6);box('god',G,.02,s*(HOLE+.1),HOLE*2-.02,.04,.2,[.5,.02,.02],false,.6);}
 
 box('god',G,-11,0,HOLE*2,.1,HOLE*2,[.55,.03,.02],false,1);
 
@@ -262,6 +263,7 @@ function story(dt){me.t+=dt;figureTick(dt);
 }
 
 /* ---------- input ---------- */
+const EYE=.8,ARM=1.5;let baseY=0;
 const keys={};let grip=[null,null],xr=null,refSpace,prevBtn={},punchCool=0;
 function toggleLight(){me.light=!me.light;sting(900,.05,.05,'square');}
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys[e.code]=true;if(e.repeat)return;
@@ -376,37 +378,41 @@ function xrFrame(ms,frame){if(!xr)return;xr.requestAnimationFrame(xrFrame);const
   const pose=frame.getViewerPose(refSpace);if(!pose)return;
   const q=pose.transform.orientation,hp=pose.transform.position,fwd=o=>[-2*(o.x*o.z+o.w*o.y),-2*(o.y*o.z-o.w*o.x),-(1-2*(o.x*o.x+o.y*o.y))];
   const s=Math.sin(me.yaw),c=Math.cos(me.yaw),turn=v=>[v[0]*c+v[2]*s,v[1],-v[0]*s+v[2]*c];
-  const toWorld=p=>{const r=turn([p.x-hp.x,p.y,p.z-hp.z]);return[me.pos[0]+r[0],me.pos[1]+r[1],me.pos[2]+r[2]];};
-  me.h=Math.max(.6,Math.min(1.8,hp.y));me.dir=turn(fwd(q));me.headYaw=Math.atan2(-me.dir[0],-me.dir[2]);
+  if(!baseY&&hp.y>.3)baseY=hp.y;
+  const eye=EYE+Math.max(-.4,Math.min(.3,hp.y-(baseY||hp.y)));
+  const toWorld=p=>{const r=turn([p.x-hp.x,p.y-hp.y,p.z-hp.z]);return[me.pos[0]+r[0]*ARM,me.pos[1]+eye+r[1]*ARM,me.pos[2]+r[2]*ARM];};
+  const solidAt=w=>me.phase==='lobby'?[[0,0,0],[.07,0,0],[-.07,0,0],[0,-.07,0],[0,.07,0],[0,0,.07],[0,0,-.07]].some(o=>!inTunnel(w[0]+o[0],w[1]+o[1],w[2]+o[2]))
+    :solids.some(b=>Math.abs(w[0]-b.x)<b.w/2+.07&&Math.abs(w[1]-b.y)<b.h/2+.07&&Math.abs(w[2]-b.z)<b.d/2+.07);
+  me.h=eye+.1;me.dir=turn(fwd(q));me.headYaw=Math.atan2(-me.dir[0],-me.dir[2]);
   const stuck=me.phase==='stuck';let push=[0,0,0],n=0;
   for(const src of xr.inputSources){if(!src.gripSpace||src.handedness==='none')continue;const i=src.handedness==='left'?0:1;
     const g=frame.getPose(src.gripSpace,refSpace);if(!g)continue;const w=toWorld(g.transform.position),prev=me.hands[i];
     const rel=[w[0]-me.pos[0],w[1]-me.pos[1],w[2]-me.pos[2]];
-    const touch=solids.some(b=>Math.abs(w[0]-b.x)<b.w/2+.08&&Math.abs(w[1]-b.y)<b.h/2+.08&&Math.abs(w[2]-b.z)<b.d/2+.08);
-    // gorilla locomotion: a hand planted on a surface pushes the body the opposite way
-    if(touch&&!stuck&&grip[i]){push=push.map((v,k)=>v+grip[i][k]-rel[k]);n++;}
-    grip[i]=touch?rel:null;
+    const touch=solidAt(w);
+    // a touching hand stays where it landed and the body moves around it
+    if(!touch||stuck)grip[i]=null;
+    else{if(!grip[i]||Math.hypot(...w.map((v,k)=>grip[i][k]-v))>.9)grip[i]=[...w];
+      push=push.map((v,k)=>v+grip[i][k]-w[k]);n++;}
     const v=prev?rel.map((x,k)=>(x-prev.rel[k])/dt):[0,0,0],sq=!!src.gamepad?.buttons[1]?.pressed;
     if(sq&&!prevBtn['sq'+i]&&grab(w,.45,i))prevBtn.held=i;
     if(!sq&&prevBtn['sq'+i]&&prevBtn.held===i)throwBread(v.map((x,k)=>x+me.vel[k]));
     prevBtn['sq'+i]=sq;
     if(!touch&&!sq&&Math.hypot(...v)>1.8)punch(w,v);
-    me.hands[i]={p:w,rel};
+    me.hands[i]={p:grip[i]||w,rel};
     const gp=src.gamepad;if(!gp)continue;const down=j=>{const k=i+'_'+j,d=!!gp.buttons[j]?.pressed,hit=d&&!prevBtn[k];prevBtn[k]=d;return hit;};
     const ax=gp.axes[2]||0,ay=gp.axes[3]||0;
-    if(i===0){if(down(5))toggleBot();}
-    else{if(down(5))toggleLight();const d=Math.abs(ax)>.7;if(d&&!prevBtn.snap&&!stuck)me.yaw-=Math.sign(ax)*Math.PI/6;prevBtn.snap=d;}}
+    if(i===1){if(down(5))toggleLight();const d=Math.abs(ax)>.7;if(d&&!prevBtn.snap&&!stuck)me.yaw-=Math.sign(ax)*Math.PI/6;prevBtn.snap=d;}}
   if(!stuck){if(n){for(let k=0;k<3;k++)me.vel[k]=Math.max(-6,Math.min(6,push[k]/n/dt));}
     else if(me.ground){me.vel[0]*=1-6*dt;me.vel[2]*=1-6*dt;}
     physics(dt);}
-  me.head=[me.pos[0],me.pos[1]+hp.y,me.pos[2]];step(dt);
+  me.head=[me.pos[0],me.pos[1]+eye,me.pos[2]];step(dt);
   const layer=xr.renderState.baseLayer;gl.bindFramebuffer(gl.FRAMEBUFFER,layer.framebuffer);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  const rig=mul(trans(hp.x,0,hp.z),mul(rotY(-me.yaw),trans(-me.pos[0],-me.pos[1],-me.pos[2])));
+  const rig=mul(trans(hp.x,hp.y,hp.z),mul(rotY(-me.yaw),trans(-me.head[0],-me.head[1],-me.head[2])));
   for(const v of pose.views){const p=layer.getViewport(v);gl.viewport(p.x,p.y,p.width,p.height);gl.clear(gl.DEPTH_BUFFER_BIT);
     const view=mul(v.transform.inverse.matrix,rig);render(view,v.projectionMatrix,me.head);renderHud(view,v.projectionMatrix);}}
-async function enterVR(){initAudio();if(room==='')join();
+async function enterVR(){bot=null;initAudio();if(room==='')join();
   const s=await navigator.xr.requestSession('immersive-vr',{requiredFeatures:['local-floor']});await gl.makeXRCompatible();
-  s.updateRenderState({baseLayer:new XRWebGLLayer(s,gl)});refSpace=await s.requestReferenceSpace('local-floor');xr=s;$('menu').hidden=true;$('menu').style.display='none';
+  baseY=0;s.updateRenderState({depthNear:.08,depthFar:120,baseLayer:new XRWebGLLayer(s,gl)});refSpace=await s.requestReferenceSpace('local-floor');xr=s;$('menu').hidden=true;$('menu').style.display='none';
   s.onend=()=>{xr=null;me.hands=[null,null];$('menu').style.display='';requestAnimationFrame(flatFrame);};s.requestAnimationFrame(xrFrame);}
 let joined=false;
 function join(){const c=$('room').value.trim().toLowerCase().replace(/[^a-z0-9]/g,'');if(c&&!joined){joined=true;online(c);}}
