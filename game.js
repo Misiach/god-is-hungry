@@ -9,45 +9,36 @@ const solids=[], scenery={lobby:[],god:[],maze:[],heaven:[]};
 function box(area,x,y,z,w,h,d,c,solid=true,glow=0){
   const b={x,y,z,w,h,d,c,glow};scenery[area].push(b);if(solid)solids.push(b);return b;}
 
-// PLAYGROUND inside a dead mall: 36 x 36
+// PLAYGROUND: nothing but tunnels, carved out of a 3D grid of cells
 const L=(...a)=>box('lobby',...a);
-const RED=[.45,.09,.08],BLUE=[.08,.16,.42],YEL=[.55,.42,.06],GRN=[.08,.3,.14],PUR=[.24,.09,.32];
-L(0,-.25,0,36,.5,36,[.16,.15,.17]);
-for(let x=-16;x<=16;x+=4)for(let z=-16;z<=16;z+=4)if((x+z)/4%2===0)L(x,.005,z,4,.01,4,[.22,.2,.2],false);
-for(const s of[-1,1]){L(s*18,3,0,.4,6,36,[.2,.19,.2]);L(0,3,s*18,36,6,.4,[.2,.19,.2]);}
-L(0,6.2,0,36,.4,36,[.07,.07,.08],false);
-for(let x=-14;x<=14;x+=7){ // shuttered shop fronts
-  L(x,1.4,-17.75,4.5,2.8,.1,[.09,.09,.1],false);L(x,3.2,-17.7,3.5,.6,.1,rnd()<.5?PUR:GRN,false);
-  for(let y=.3;y<2.6;y+=.35)L(x,y,-17.68,4.4,.05,.02,[.2,.2,.22],false);}
-// tunnels: floor level crawl tubes, 1.4 wide, 1.35 high inside
-function tunnelX(x0,x1,z,c){for(let x=x0;x<x1;x+=1.5){const k=((x-x0)/1.5)%2?c:c.map(v=>v*.6);
-  L(x+.75,.7,z-.78,1.5,1.4,.16,k);L(x+.75,.7,z+.78,1.5,1.4,.16,k);L(x+.75,1.48,z,1.5,.16,1.72,k);}}
-function tunnelZ(z0,z1,x,c){for(let z=z0;z<z1;z+=1.5){const k=((z-z0)/1.5)%2?c:c.map(v=>v*.6);
-  L(x-.78,.7,z+.75,.16,1.4,1.5,k);L(x+.78,.7,z+.75,.16,1.4,1.5,k);L(x,1.48,z+.75,1.72,.16,1.5,k);}}
-tunnelX(-10,-1,-6,RED);tunnelX(1,10,-6,BLUE);tunnelZ(-5,4,-10.9,YEL);tunnelZ(-5,4,10.9,GRN);tunnelX(-10,-4,5,PUR);tunnelX(4,10,5,RED);
-// maze-like climbing frame: two decks, staggered padded walls, steps
-function deck(x,z,y,w,d,c){L(x,y,z,w,.2,d,c);for(const a of[-1,1])for(const b of[-1,1])L(x+a*(w/2-.1),y/2,z+b*(d/2-.1),.18,y,.18,YEL);}
-deck(-4,0,1.6,4,4,BLUE);deck(4,0,1.6,4,4,RED);L(0,1.6,0,4,.2,1.4,GRN);deck(0,-3.2,2.4,3,2,PUR);
-for(const s of[-1,1]){L(s*7.4,.3,1,.8,.6,1.4,GRN);L(s*6.5,.6,1,1,1.2,1.4,YEL);
-  L(s*4,2,s*1.9,3,.6,.12,YEL);L(s*5.9,2,-.5*s,.12,.6,2.4,PUR);}
-L(1.9,2,-2.6,.8,.2,.9,YEL);
-for(let x=-6;x<=6;x+=2)for(let z=1.5;z<=3.5;z+=2)if(rnd()<.75)L(x+(rnd()-.5),.8,z,.14,1.6,1.4,[RED,BLUE,GRN,PUR][rnd()*4|0]);
-// side wings: low wall warren so it is easy to get lost
-for(let x=-16;x<=16;x+=3.2)for(let z=-13;z<=13;z+=3.2){
-  if(Math.abs(x)<12.5&&Math.abs(z)<9)continue;if(x>10&&z<-9)continue;if(Math.abs(x)<4&&z>9)continue;
-  const c=[RED,BLUE,YEL,GRN,PUR][rnd()*5|0];rnd()<.5?L(x,.9,z,2.3,1.8,.18,c):L(x,.9,z,.18,1.8,2.3,c);}
-// ball pit
-for(let i=0;i<90;i++)L(-2+rnd()*4,.09,-12+rnd()*3,.18,.18,.18,[RED,BLUE,YEL,GRN][rnd()*4|0],false);
-// HIDDEN RITUAL ROOM, north-east corner; entrance hides behind a wall
-const DARK=[.11,.06,.06],BLOOD=[.35,.01,.01];
-L(11,1.5,-13.95,.3,3,7.7,DARK);L(14,1.5,-10.1,3.4,3,.3,DARK);L(17.4,1.5,-10.1,.8,3,.3,DARK);
-L(14.5,3.1,-13.9,7,.2,7.9,DARK);L(16.3,1,-8.7,2.8,2,.2,PUR);
-const FIRE=[14.5,0,-14.6], ROOM={x0:11.2,x1:17.8,z0:-17.8,z1:-10.3};
-for(let i=0;i<12;i++){const a=i/12*6.283,x=FIRE[0]+Math.cos(a)*1.7,z=FIRE[2]+Math.sin(a)*1.7;
-  L(x,.15,z,.1,.3,.1,[.7,.65,.5],false);L(x,.36,z,.05,.1,.05,[1,.6,.15],false,1);
-  L(FIRE[0]+Math.cos(a)*.95,.016,FIRE[2]+Math.sin(a)*.95,.45,.012,.14,BLOOD,false);}
-for(let i=0;i<22;i++)L(11.19,.4+rnd()*2,-17+rnd()*6,.02,.1+rnd()*.7,.06,BLOOD,false);
-for(let x=12;x<17.5;x+=.7)L(x,1.2+rnd()*1.2,-17.78,.08,.3+rnd()*.9,.02,BLOOD,false);
+const RED=[.45,.09,.08],BLUE=[.08,.16,.42],YEL=[.55,.42,.06],GRN=[.08,.3,.14],PUR=[.24,.09,.32],COLS=[RED,BLUE,YEL,GRN,PUR];
+const C=2.4, open=new Set();
+function carve(i0,j0,k0,i1=i0,j1=j0,k1=k0){for(let i=Math.min(i0,i1);i<=Math.max(i0,i1);i++)for(let j=Math.min(j0,j1);j<=Math.max(j0,j1);j++)
+  for(let k=Math.min(k0,k1);k<=Math.max(k0,k1);k++)open.add(i+','+j+','+k);}
+carve(-1,0,-1,1,0,1);                                   // spawn den
+carve(-6,0,0,-2,0,0);carve(-6,0,0,-6,2,0);carve(-6,2,0,-6,2,-4);carve(-6,2,-4,0,2,-4);   // west, climb, high run
+carve(2,0,0,5,0,0);carve(5,0,0,5,0,4);carve(5,0,4,5,-1,4);carve(5,-1,4,2,-1,4);carve(2,-1,4,2,0,4);carve(2,0,4,0,0,4);carve(0,0,4,0,0,2); // east, drop under
+carve(0,0,-2,0,0,-4);carve(0,0,-4,0,2,-4);              // north, shaft up
+carve(3,0,0,3,1,0);carve(3,1,0,3,1,-4);                 // second way up
+carve(0,1,-4,4,1,-4);carve(4,1,-4,4,1,-7);              // to the ritual room
+carve(-3,0,0,-3,0,5);carve(-3,0,5,-3,-1,5);carve(-3,-1,5,-6,-1,5); // dead end, low
+const ROOMC=[4,1,-9];carve(3,1,-10,5,1,-8);
+const FIRE=[ROOMC[0]*C,ROOMC[1]*C,ROOMC[2]*C], ROOM={x0:FIRE[0]-1.5*C,x1:FIRE[0]+1.5*C,z0:FIRE[2]-1.5*C,z1:FIRE[2]+1.5*C,y:FIRE[1]};
+const SPAWN=[0,0,0], DARK=[.11,.06,.06], BLOOD=[.35,.01,.01];
+for(const id of open){const[i,j,k]=id.split(',').map(Number);
+  const room=i>=3&&i<=5&&j===1&&k<=-8&&k>=-10, base=room?DARK:COLS[Math.abs(i*3+j*5+k*7)%5].map(v=>(i+k+j)%2?v:v*.65);
+  for(const[a,d]of[[0,-1],[0,1],[1,-1],[1,1],[2,-1],[2,1]]){const n=[i,j,k];n[a]+=d;if(open.has(n.join(',')))continue;
+    const p=[i*C,j*C+C/2,k*C],size=[C,C,C];p[a]+=d*(C/2+.15);size[a]=.3;L(...p,...size,base);
+    // padded ribs so every face reads as a playground tube and shows movement
+    if(a!==1){const q=[i*C,j*C+C*.5,k*C];q[a]+=d*(C/2-.02);const z=[C,.07,C];z[a]=.05;L(...q,...z,base.map(v=>v*1.7),false);}}}
+for(let i=0;i<12;i++){const a=i/12*6.283,x=FIRE[0]+Math.cos(a)*1.7,z=FIRE[2]+Math.sin(a)*1.7,y=FIRE[1];
+  L(x,y+.15,z,.1,.3,.1,[.7,.65,.5],false);L(x,y+.36,z,.05,.1,.05,[1,.6,.15],false,1);
+  L(FIRE[0]+Math.cos(a)*.95,y+.016,FIRE[2]+Math.sin(a)*.95,.45,.012,.14,BLOOD,false);}
+for(let i=0;i<20;i++)L(ROOM.x0+.02,FIRE[1]+.4+rnd()*1.6,FIRE[2]-3+rnd()*6,.02,.1+rnd()*.5,.06,BLOOD,false);
+// faint blood drips along the way to the ritual room
+for(let k=-5;k>=-7;k--)L(4*C+(rnd()-.5),C+.012,k*C,.2,.01,.5,BLOOD,false,.3);
+const LAMPS=[[0,2,0,2,1.8,1.3],[-6*C,2,0,.5,.8,1.4],[-6*C,2*C+2,-4*C,1.2,.4,.9],[5*C,2,0,1.3,.5,.3],[5*C,-C+2,4*C,.3,1,.5],
+  [0,2,4*C,1,.9,.4],[0,2*C+2,-4*C,.4,.6,1.3],[3*C,C+2,-2*C,.9,.3,.3],[-6*C,-C+2,5*C,.7,.3,1]];
 
 // GOD DIMENSION: 34 x 34 black hall, 7 x 7 square hole
 const G=200, HOLE=3.5, GW=17, FL=[.09,.08,.09];
@@ -127,14 +118,14 @@ function sting(freq,dur=1,vol=.12,type='sawtooth'){if(!ac)return;const o=ac.crea
   o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+dur);}
 
 /* ---------- player ---------- */
-const me={id:Math.random().toString(36).slice(2,8),pos:[0,0,12],vel:[0,0,0],yaw:0,pitch:0,h:1.2,ground:false,
-  phase:'lobby',t:0,light:false,black:false,head:[0,1.2,12],headYaw:0,hands:[null,null],dir:[0,0,-1]};
+const me={id:Math.random().toString(36).slice(2,8),pos:[0,0,0],vel:[0,0,0],yaw:0,pitch:0,h:1.2,ground:false,
+  phase:'lobby',t:0,light:false,black:false,head:[0,1.2,0],headYaw:0,hands:[null,null],dir:[0,0,-1]};
 try{me.black=localStorage.getItem('gih_black')==='1';}catch(e){}
 function go(phase,x,y,z,yaw=0){me.phase=phase;me.t=0;me.pos=[x,y,z];me.vel=[0,0,0];me.yaw=yaw;me.head=[x,y+me.h,z];grip=[null,null];}
 const R=.28;
 function overlaps(x,y,z,h){for(const b of solids)if(Math.abs(x-b.x)<b.w/2+R&&Math.abs(z-b.z)<b.d/2+R&&y<b.y+b.h/2-1e-4&&y+h>b.y-b.h/2+1e-4)return b;return null;}
 function physics(dt){ // axis by axis against the boxes, with a small step-up
-  const p=me.pos,h=Math.min(me.h,1.3)*.95;me.vel[1]-=12*dt;me.ground=false;
+  const p=me.pos,h=Math.min(me.h,1.8)*.95;me.vel[1]-=12*dt;me.ground=false;
   const n=Math.max(1,Math.ceil(Math.hypot(...me.vel)*dt/.15)),s=dt/n;
   for(let k=0;k<n;k++){
     for(const a of[0,2]){const old=p[a];p[a]+=me.vel[a]*s;const b=overlaps(...p,h);if(!b)continue;
@@ -199,7 +190,7 @@ function breadTick(dt,all){const b=event.bread;
 function grab(from,reach,hand){if(me.phase!=='god'||!bread||bread.holder||Math.hypot(...bread.pos.map((v,k)=>v-from[k]))>reach)return false;
   emit({k:'grab',id:me.id,hand});sting(300,.1,.08,'triangle');return true;}
 function throwBread(v){if(bread&&bread.holder===me.id)emit({k:'throw',id:me.id,v});}
-const inRoom=p=>p[0]>ROOM.x0&&p[0]<ROOM.x1&&p[2]>ROOM.z0&&p[2]<ROOM.z1&&p[1]<2.5;
+const inRoom=p=>p[0]>ROOM.x0&&p[0]<ROOM.x1&&p[2]>ROOM.z0&&p[2]<ROOM.z1&&p[1]>ROOM.y-.6&&p[1]<ROOM.y+C;
 const players=()=>[{id:me.id,pos:me.pos,phase:me.phase},...others.values(),...(bot?[bot]:[])];
 function hostTick(dt){
   if(!host)return;const all=players().map(p=>p.id===me.id?{...p,yaw:me.headYaw,h:me.h,hands:me.hands}:p);
@@ -215,13 +206,13 @@ function hostTick(dt){
     const fed=event.bread.pos[1]<-3;
     const left=event.ids.filter(id=>all.some(p=>p.id===id));
     if(victim||fed||event.time<=0||!left.length){emit({k:'end',ids:event.ids,victim:victim?victim.id:null,fed});
-      if(bot&&bot.phase==='god'){bot.phase='lobby';bot.pos=[1,0,12];}event=null;}}
+      if(bot&&bot.phase==='god'){bot.phase='lobby';bot.pos=[1,0,0];}event=null;}}
   worldT-=dt;if(worldT<0){worldT=.05;emit({k:'world',fire,charge,bread:event&&{pos:[...event.bread.pos],holder:event.bread.holder}});}
 }
 function enterGod(ids){const i=ids.indexOf(me.id),a=i/ids.length*6.283;const x=G+Math.sin(a)*7,z=Math.cos(a)*7;
   go('god',x,0,z,Math.atan2(x-G,z));sting(55,3,.3);}
 function finish(victim,fed){bread=null;
-  if(victim===me.id){go('lobby',0,0,12);me.note='you were given to god';me.noteT=6;return;}
+  if(victim===me.id){go('lobby',...SPAWN);me.note='you were given to god';me.noteT=6;return;}
   if(victim||fed){go('mazeIn',MX,0,0,Math.PI);trap=false;chaser=null;sting(220,1.5);}
   else{me.ring={at:[...me.pos],t:0};me.phase='starving';me.t=0;sting(48,4,.35);}
 }
@@ -232,7 +223,7 @@ function story(dt){me.t+=dt;
     // face down the first open corridor
     const n=nbs(0).find(v=>links.has(key(0,v)));me.stuckDir=n===1?[1,0]:[0,1];me.yaw=n===1?-Math.PI/2:Math.PI;}
   else if(me.phase==='stuck'){const d=darkNow(me.t);if(d&&!wasDark){godDist=Math.max(.9,godDist-.45);sting(60+Math.random()*500,.6,.16);}wasDark=d;
-    if(me.t>15){go('lobby',0,0,12);me.note='';sting(400,2,.06,'sine');}}
+    if(me.t>15){go('lobby',...SPAWN);me.note='';sting(400,2,.06,'sine');}}
   else if(me.phase==='mazeIn'&&dist(me.pos,DOOR)<1.1){me.phase='mazeOut';me.t=0;trap=true;chaser=[DOOR[0],0,DOOR[2]+.6];sting(130,2,.3);}
   else if(me.phase==='mazeOut'){
     let target=me.pos;const a=cellAt(chaser),b=cellAt(me.pos);
@@ -242,10 +233,10 @@ function story(dt){me.t+=dt;
     if(Math.random()<dt*.8)sting(70+Math.random()*90,.5,.07);
     if(me.t>2&&dist(me.pos,cell(0))<1){me.phase='passed';me.t=0;chaser=null;sting(523,3,.12,'sine');sting(784,3,.08,'sine');}}
   else if(me.phase==='passed'&&me.t>4)go('heaven',H,HY+.05,2);
-  else if(me.phase==='heaven'&&me.pos[1]<HY-12){go('lobby',0,0,12);me.black=true;try{localStorage.setItem('gih_black','1');}catch(e){}
+  else if(me.phase==='heaven'&&me.pos[1]<HY-12){go('lobby',...SPAWN);me.black=true;try{localStorage.setItem('gih_black','1');}catch(e){}
     me.note='COSMETIC CLAIMED: black face';me.noteT=6;}
   if(me.phase==='god'&&me.pos[1]<-9){me.pos[1]=-9;me.vel=[0,0,0];} // wait for the host's verdict
-  if(me.phase==='lobby'&&me.pos[1]<-10)go('lobby',0,0,12);
+  if(me.phase==='lobby'&&me.pos[1]<-20)go('lobby',...SPAWN);
 }
 
 /* ---------- input ---------- */
@@ -274,7 +265,8 @@ function step(dt){time+=dt;punchCool-=dt;me.noteT-=dt;
   if(!xr){const stuck=me.phase==='stuck';
     const low=keys.KeyC||overlaps(me.pos[0],me.pos[1]+.001,me.pos[2],1.2);me.h=low?.75:1.2;
     if(!stuck){walk((keys.KeyD?1:0)-(keys.KeyA?1:0),(keys.KeyS?1:0)-(keys.KeyW?1:0),me.yaw,keys.ShiftLeft?5:3.5,dt);
-      if(keys.Space&&me.ground)me.vel[1]=5.2;physics(dt);}
+      const wall=[[.15,0],[-.15,0],[0,.15],[0,-.15]].some(([x,z])=>overlaps(me.pos[0]+x,me.pos[1]+.05,me.pos[2]+z,.9));
+      if(keys.Space&&(me.ground||wall))me.vel[1]=wall?3:5.2;physics(dt);}
     me.head=[me.pos[0],me.pos[1]+me.h,me.pos[2]];me.headYaw=me.yaw;const c=Math.cos(me.pitch);
     me.dir=[-Math.sin(me.yaw)*c,Math.sin(me.pitch),-Math.cos(me.yaw)*c];}
   updateBot(dt);hostTick(dt);story(dt);
@@ -297,9 +289,10 @@ function shade(p,size=1){const yaw=Math.atan2(p[0]-me.head[0],p[2]-me.head[2]),j
   for(const e of[-.07,.07])part(e,1.93,.045,.03,-.09,[.9,.9,.9],1);}
 function env(){const e={lights:[],amb:[.2,.2,.25],fog:[.008,.008,.012],red:0,dens:.035,flash:me.light?1:0};
   const lamp=(x,y,z,r,g,b)=>e.lights.push([[x,y,z],[r,g,b]]);
-  if(me.phase==='lobby'){const f=Math.sin(time*31)*Math.sin(time*7.3)>.8?.2:1;
-    lamp(0,4.5,6,3*f,2.7*f,2*f);lamp(-10,3.5,-3,.8,1.2,2);lamp(10,3.5,4,1.8,.5,1.2);
-    const k=.8+.2*Math.sin(time*17);fire?lamp(FIRE[0],1,FIRE[2],3*k,1.2*k,.2*k):lamp(14.5,.8,-13.5,.8*k,.25*k,.1*k);}
+  if(me.phase==='lobby'){const f=Math.sin(time*31)*Math.sin(time*7.3)>.8?.4:1,k=.8+.2*Math.sin(time*17);
+    const near=[...LAMPS].sort((p,q)=>Math.hypot(p[0]-me.head[0],p[1]-me.head[1],p[2]-me.head[2])-Math.hypot(q[0]-me.head[0],q[1]-me.head[1],q[2]-me.head[2]));
+    near.slice(0,3).forEach((l,i)=>lamp(l[0],l[1],l[2],...l.slice(3).map(v=>v*(i?1:f))));
+    const m=fire?3:.8;lamp(FIRE[0],FIRE[1]+1,FIRE[2],m*k,m*.35*k,m*.1*k);}
   else if(me.phase==='god'||me.phase==='starving'){const r=me.phase==='god'?Math.min(1,me.t/50):1;
     e.amb=[.12+.35*r,.1,.11];e.fog=[.1*r,0,0];e.red=r*.75;e.dens=.03;lamp(G,-4,0,3,.1,.05);lamp(G,7,0,2+6*r,.6,.6);}
   else if(me.phase==='stuck'){const on=darkNow(me.t)?0:1;e.amb=[.02+.2*on,.02+.17*on,.02+.17*on];e.flash*=on;e.dens=.08;}
@@ -329,10 +322,10 @@ function render(view,proj,eye){const e=env();
   for(const p of[...others.values(),...(bot?[bot]:[])])if(where(p.phase)===area)ape(p.pos,p.yaw,p.h||1.2,p.black,p.hands);
   me.hands.forEach(h=>h&&draw(...h.p,.13,.13,.16,[.11,.09,.08],me.headYaw));
   if(area==='lobby'){if(!fire&&charge>0)for(let i=0;i<Math.ceil(charge*14);i++){const k=(time*.7+i*.173)%1;
-      draw(FIRE[0]+Math.sin(i*7)*.3,k*(.3+charge),FIRE[2]+Math.cos(i*5)*.3,.06,.06,.06,[1,.4,.05],i,1);}
-    if(fire)for(let i=0;i<24;i++){const k=(time*1.5+i*.137)%1;draw(FIRE[0]+Math.sin(i*7+time*3)*.4*(1-k),k*1.6,FIRE[2]+Math.cos(i*5+time*4)*.4*(1-k),.3*(1-k),.3*(1-k),.3*(1-k),[1,.55*(1-k),.05],i,1);}
+      draw(FIRE[0]+Math.sin(i*7)*.3,FIRE[1]+k*(.3+charge),FIRE[2]+Math.cos(i*5)*.3,.06,.06,.06,[1,.4,.05],i,1);}
+    if(fire)for(let i=0;i<24;i++){const k=(time*1.5+i*.137)%1;draw(FIRE[0]+Math.sin(i*7+time*3)*.4*(1-k),FIRE[1]+k*1.6,FIRE[2]+Math.cos(i*5+time*4)*.4*(1-k),.3*(1-k),.3*(1-k),.3*(1-k),[1,.55*(1-k),.05],i,1);}
     // something in the corner of your eye: only visible while you are not looking straight at it
-    const s=[-15.5,0,-15.5],d=[s[0]-me.head[0],0,s[2]-me.head[2]],l=Math.hypot(d[0],d[2]);if((d[0]*me.dir[0]+d[2]*me.dir[2])/l<.92&&l>7)shade(s);}
+    const s=[-6*C,-C,5*C],d=[s[0]-me.head[0],0,s[2]-me.head[2]],l=Math.hypot(d[0],d[2]);if((d[0]*me.dir[0]+d[2]*me.dir[2])/l<.92&&l>7)shade(s);}
   if(area==='god')shade([G,-6,0],2.6);
   if(ph==='god'&&bread){const[x,y,z]=bread.pos;draw(x,y,z,.36,.16,.18,[.62,.38,.13],0,.12);draw(x,y+.08,z,.28,.07,.15,[.75,.52,.22],0,.12);}
   if(ph==='starving')for(let i=0;i<14;i++){const a=i/14*6.283,c=me.ring.at;shade([c[0]+Math.sin(a)*(3+i%2),c[1],c[2]+Math.cos(a)*(3+i%2)]);}
@@ -364,7 +357,7 @@ function xrFrame(ms,frame){if(!xr)return;xr.requestAnimationFrame(xrFrame);const
   const s=Math.sin(me.yaw),c=Math.cos(me.yaw),turn=v=>[v[0]*c+v[2]*s,v[1],-v[0]*s+v[2]*c];
   const toWorld=p=>{const r=turn([p.x-hp.x,p.y,p.z-hp.z]);return[me.pos[0]+r[0],me.pos[1]+r[1],me.pos[2]+r[2]];};
   me.h=Math.max(.6,Math.min(1.8,hp.y));me.dir=turn(fwd(q));me.headYaw=Math.atan2(-me.dir[0],-me.dir[2]);
-  const stuck=me.phase==='stuck';let mx=0,mz=0,push=[0,0,0],n=0;
+  const stuck=me.phase==='stuck';let push=[0,0,0],n=0;
   for(const src of xr.inputSources){if(!src.gripSpace||src.handedness==='none')continue;const i=src.handedness==='left'?0:1;
     const g=frame.getPose(src.gripSpace,refSpace);if(!g)continue;const w=toWorld(g.transform.position),prev=me.hands[i];
     const rel=[w[0]-me.pos[0],w[1]-me.pos[1],w[2]-me.pos[2]];
@@ -380,12 +373,10 @@ function xrFrame(ms,frame){if(!xr)return;xr.requestAnimationFrame(xrFrame);const
     me.hands[i]={p:w,rel};
     const gp=src.gamepad;if(!gp)continue;const down=j=>{const k=i+'_'+j,d=!!gp.buttons[j]?.pressed,hit=d&&!prevBtn[k];prevBtn[k]=d;return hit;};
     const ax=gp.axes[2]||0,ay=gp.axes[3]||0;
-    if(i===0){if(Math.hypot(ax,ay)>.2){mx=ax;mz=ay;}if(down(5))toggleBot();}
-    else{if(down(5))toggleLight();const d=Math.abs(ax)>.7;if(d&&!prevBtn.snap&&!stuck)me.yaw-=Math.sign(ax)*Math.PI/6;prevBtn.snap=d;
-      if(down(4)&&me.ground&&!stuck)me.vel[1]=4.5;}}
-  if(!stuck){if(mx||mz)walk(mx,mz,me.headYaw,3,dt);
-    if(n){for(let k=0;k<3;k++)me.vel[k]=Math.max(-6,Math.min(6,push[k]/n/dt));}
-    else if(!mx&&!mz&&me.ground){me.vel[0]*=1-6*dt;me.vel[2]*=1-6*dt;}
+    if(i===0){if(down(5))toggleBot();}
+    else{if(down(5))toggleLight();const d=Math.abs(ax)>.7;if(d&&!prevBtn.snap&&!stuck)me.yaw-=Math.sign(ax)*Math.PI/6;prevBtn.snap=d;}}
+  if(!stuck){if(n){for(let k=0;k<3;k++)me.vel[k]=Math.max(-6,Math.min(6,push[k]/n/dt));}
+    else if(me.ground){me.vel[0]*=1-6*dt;me.vel[2]*=1-6*dt;}
     physics(dt);}
   me.head=[me.pos[0],me.pos[1]+hp.y,me.pos[2]];step(dt);
   const layer=xr.renderState.baseLayer;gl.bindFramebuffer(gl.FRAMEBUFFER,layer.framebuffer);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -400,5 +391,5 @@ let joined=false;
 function join(){const c=$('room').value.trim().toLowerCase().replace(/[^a-z0-9]/g,'');if(c&&!joined){joined=true;online(c);}}
 $('play').onclick=()=>{initAudio();join();$('menu').style.display='none';canvas.requestPointerLock?.();};
 $('vr').onclick=()=>enterVR().catch(e=>$('net').textContent='VR failed to start: '+e.message);navigator.xr?.isSessionSupported('immersive-vr').then(ok=>$('vr').hidden=!ok);
-window.__game={me,go,toggleBot,punch,get bot(){return bot},get fire(){return fire},get event(){return event},get bread(){return bread},get charge(){return charge},grab,throwBread,FIRE,cell,DOOR,get chaser(){return chaser}};
+window.__game={me,go,toggleBot,punch,get bot(){return bot},get fire(){return fire},get event(){return event},get bread(){return bread},get charge(){return charge},grab,throwBread,FIRE,open,C,cell,DOOR,get chaser(){return chaser}};
 requestAnimationFrame(flatFrame);
