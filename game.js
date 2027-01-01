@@ -218,7 +218,29 @@ function finish(victim,fed){bread=null;
 }
 let trap=false,chaser=null,godDist=0,wasDark=false;
 const darkNow=t=>Math.sin(t*5.3)+Math.sin(t*13.1)<-.2;
-function story(dt){me.t+=dt;
+// the watcher: shows up at the edge of your view; catch it with your eyes once and it never returns
+const figure={pos:null,wait:12,life:0,gone:false};
+const inTunnel=(x,y,z)=>open.has(Math.round(x/C)+','+Math.floor(y/C)+','+Math.round(z/C));
+function clearLine(a,b){const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])/.15);
+  for(let i=1;i<=n;i++)if(!inTunnel(...a.map((v,k)=>v+(b[k]-v)*i/n)))return false;return true;}
+// horizontal angle between where you face and a point
+function offView(p){const x=p[0]-me.head[0],z=p[2]-me.head[2],f=Math.hypot(me.dir[0],me.dir[2])||1,l=Math.hypot(x,z)||1;
+  return Math.acos(Math.max(-1,Math.min(1,(x*me.dir[0]+z*me.dir[2])/(f*l))));}
+function lookedAt(p){return[1.2,1.85].some(h=>{const q=[p[0],p[1]+h,p[2]],d=q.map((v,k)=>v-me.head[k]),l=Math.hypot(...d);
+  return(d[0]*me.dir[0]+d[1]*me.dir[1]+d[2]*me.dir[2])/l>.9&&clearLine(me.head,q);});}
+function findSpot(){const cells=[...open];
+  for(let n=0;n<400;n++){const[i,j,k]=cells[Math.random()*cells.length|0].split(',').map(Number);
+    if(open.has(i+','+(j-1)+','+k))continue; // needs a floor, not mid-shaft
+    const p=[i*C+(Math.random()-.5)*1.7,j*C,k*C+(Math.random()-.5)*1.7],a=offView(p),d=Math.hypot(p[0]-me.head[0],p[2]-me.head[2]);
+    if(a>.6&&a<.85&&d>1.3&&d<9&&clearLine(me.head,[p[0],p[1]+1.7,p[2]]))return p;}
+  return null;}
+function figureTick(dt){
+  if(figure.gone||me.phase!=='lobby'){figure.pos=null;return;}
+  if(figure.pos){figure.life-=dt;
+    if(lookedAt(figure.pos)){figure.pos=null;figure.gone=true;sting(70,.5,.1);}
+    else if(figure.life<0){figure.pos=null;figure.wait=15+Math.random()*25;}}
+  else{figure.wait-=dt;if(figure.wait<0){figure.pos=findSpot();if(figure.pos)figure.life=7;else figure.wait=.5;}}}
+function story(dt){me.t+=dt;figureTick(dt);
   if(me.phase==='starving'&&me.t>5){go('stuck',...cell(0),Math.PI);godDist=6.6;wasDark=false;
     // face down the first open corridor
     const n=nbs(0).find(v=>links.has(key(0,v)));me.stuckDir=n===1?[1,0]:[0,1];me.yaw=n===1?-Math.PI/2:Math.PI;}
@@ -324,8 +346,7 @@ function render(view,proj,eye){const e=env();
   if(area==='lobby'){if(!fire&&charge>0)for(let i=0;i<Math.ceil(charge*14);i++){const k=(time*.7+i*.173)%1;
       draw(FIRE[0]+Math.sin(i*7)*.3,FIRE[1]+k*(.3+charge),FIRE[2]+Math.cos(i*5)*.3,.06,.06,.06,[1,.4,.05],i,1);}
     if(fire)for(let i=0;i<24;i++){const k=(time*1.5+i*.137)%1;draw(FIRE[0]+Math.sin(i*7+time*3)*.4*(1-k),FIRE[1]+k*1.6,FIRE[2]+Math.cos(i*5+time*4)*.4*(1-k),.3*(1-k),.3*(1-k),.3*(1-k),[1,.55*(1-k),.05],i,1);}
-    // something in the corner of your eye: only visible while you are not looking straight at it
-    const s=[-6*C,-C,5*C],d=[s[0]-me.head[0],0,s[2]-me.head[2]],l=Math.hypot(d[0],d[2]);if((d[0]*me.dir[0]+d[2]*me.dir[2])/l<.92&&l>7)shade(s);}
+    if(figure.pos)shade(figure.pos,.95);}
   if(area==='god')shade([G,-6,0],2.6);
   if(ph==='god'&&bread){const[x,y,z]=bread.pos;draw(x,y,z,.36,.16,.18,[.62,.38,.13],0,.12);draw(x,y+.08,z,.28,.07,.15,[.75,.52,.22],0,.12);}
   if(ph==='starving')for(let i=0;i<14;i++){const a=i/14*6.283,c=me.ring.at;shade([c[0]+Math.sin(a)*(3+i%2),c[1],c[2]+Math.cos(a)*(3+i%2)]);}
@@ -391,5 +412,5 @@ let joined=false;
 function join(){const c=$('room').value.trim().toLowerCase().replace(/[^a-z0-9]/g,'');if(c&&!joined){joined=true;online(c);}}
 $('play').onclick=()=>{initAudio();join();$('menu').style.display='none';canvas.requestPointerLock?.();};
 $('vr').onclick=()=>enterVR().catch(e=>$('net').textContent='VR failed to start: '+e.message);navigator.xr?.isSessionSupported('immersive-vr').then(ok=>$('vr').hidden=!ok);
-window.__game={me,go,toggleBot,punch,get bot(){return bot},get fire(){return fire},get event(){return event},get bread(){return bread},get charge(){return charge},grab,throwBread,FIRE,open,C,cell,DOOR,get chaser(){return chaser}};
+window.__game={me,go,toggleBot,punch,get bot(){return bot},get fire(){return fire},get event(){return event},figure,offView,get bread(){return bread},get charge(){return charge},grab,throwBread,FIRE,open,C,cell,DOOR,get chaser(){return chaser}};
 requestAnimationFrame(flatFrame);

@@ -2,7 +2,8 @@ GOD IS HUNGRY - playtest build
 
 VR on Meta Quest (the real game): WebXR needs an https address. Upload index.html and game.js to
 GitHub Pages, open the link in the Quest browser, press Enter VR.
-Hands push off surfaces, left stick walks, right stick turns, A jumps.
+Gorilla movement: hands only. Push off floors and walls; to climb a
+shaft, press your hands on the walls and pull down. Right stick turns.
 B = flashlight. Y = playtest partner.
 This is a browser game, not an APK.
 
@@ -21,9 +22,14 @@ VR: hold the grip button to carry the bread, let go to drop or throw.
 Desktop preview: E picks up and throws.
 Solo test: do not summon the partner; go in alone and find the bread.
 
+Way to the fire: from spawn go forward (north), climb the shaft up one
+level, turn right, then left at the end. Faint blood marks the last part.
+
 Choices made where the design did not say (change any of these):
 - The sacrificed player returns to the playground spawn.
 - Jumping into the hole yourself also counts as a sacrifice.
 - The chasing hallucination follows but never touches you.
 - The bread lands in a random spot each time.
-- A shadow in one far playground corner vanishes when you look at it.
+- The black figure appears at the edge of your view every 15-40 seconds.
+  Look at it and it is gone until you reload the game (each player has
+  their own).
